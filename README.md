@@ -4,12 +4,14 @@ My custom [Claude Code](https://claude.com/claude-code) status line.
 
 ```
 ◆ Opus 4.7 (1M context) │ ~/code/project │ ⎇ main ● │ $0.26 │ 14% ctx
-⏱ [████░░░░░░░░░░] 28%  $0.26→$3.90 · 3h38m left
+⏱ █████████░░░░░ 69% 5h resets 18m · 7d 11%
 ```
 
-**Row 1** — model · cwd · git branch (● when dirty) · session cost · context-window usage (⚠ if past 200k).
+**Row 1** — model · cwd · git branch (● when dirty) · session cost · context-window usage.
 
-**Row 2** — 5-hour billing-block meter from [`ccusage`](https://github.com/ryoppippi/ccusage). Shows elapsed %, spent-so-far → projected-total, and time remaining in the block. Set `CLAUDE_BLOCK_CAP_USD` to switch to a spend-vs-cap meter instead.
+**Row 2** — Anthropic's actual 5-hour session quota and 7-day weekly quota, from `rate_limits` in the [statusLine stdin](https://code.claude.com/docs/en/statusline). This matches [claude.ai/settings/usage](https://claude.ai/settings/usage) exactly — it's the same number.
+
+If `rate_limits` isn't in the stdin (non-Max, before first API response, older Claude Code), row 2 falls back to a [`ccusage`](https://github.com/ryoppippi/ccusage)-derived cost block meter. Set `CLAUDE_BLOCK_CAP_USD` to switch the fallback to a spend-vs-cap meter.
 
 ## Install
 
@@ -18,11 +20,11 @@ git clone https://github.com/derpyplops/claude-statusline.git ~/.claude-statusli
 ~/.claude-statusline/install.sh
 ```
 
-The installer backs up any existing `~/.claude/statusline.sh`, symlinks this one into place, and patches `~/.claude/settings.json` to point at it.
+The installer backs up any existing `~/.claude/settings.json` and patches `statusLine.command` to point at this script.
 
 ## Manual install
 
-Symlink or copy `statusline.sh` anywhere, then in `~/.claude/settings.json`:
+Clone anywhere, then in `~/.claude/settings.json`:
 
 ```json
 {
@@ -36,4 +38,4 @@ Symlink or copy `statusline.sh` anywhere, then in `~/.claude/settings.json`:
 ## Dependencies
 
 - `bash`, `jq`, `awk` — required
-- `ccusage` — optional, enables row 2. Install with `npm i -g ccusage`.
+- `ccusage` — optional, only used for the row-2 fallback when `rate_limits` is unavailable. Install with `npm i -g ccusage`.
