@@ -27,8 +27,17 @@ ctx_pct_raw=$(jq -r '.context_window.used_percentage // empty' <<<"$input")
 q5_pct=$(jq -r '.rate_limits.five_hour.used_percentage // empty' <<<"$input")
 q5_reset=$(jq -r '.rate_limits.five_hour.resets_at // empty' <<<"$input")
 q7_pct=$(jq -r '.rate_limits.seven_day.used_percentage // empty' <<<"$input")
+effort=$(jq -r '.effort.level // empty' <<<"$input")
 
 short_cwd="${cwd/#$HOME/~}"
+
+effort_seg=""
+case "$effort" in
+  xhigh)  effort_seg=" ${D}—${R} ${C_HI}xhi${R}" ;;
+  high)   effort_seg=" ${D}—${R} ${C_MD}hi${R}" ;;
+  medium) effort_seg=" ${D}—${R} ${C_LO}md${R}" ;;
+  low)    effort_seg=" ${D}—${R} ${D}lo${R}" ;;
+esac
 
 pct_color() {
   local p=$1
@@ -144,7 +153,7 @@ else
   fi
 fi
 
-out="${C_MODEL}${B}◆ ${model_name}${R}"
+out="${C_MODEL}${B}◆ ${model_name}${R}${effort_seg}"
 out+=" ${SEP} ${C_DIR}${short_cwd}${R}"
 [[ -n "$git_seg" ]] && out+=" ${SEP}${git_seg}"
 out+=" ${SEP} ${cost_col}\$${cost_fmt}${R}"
